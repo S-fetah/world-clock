@@ -1,0 +1,646 @@
+{
+  "CN": {
+    "locationName": "Li River Karst Mountains, Guilin",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1773318901073-3d9304c6f48b?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Li River Karst Mountains, Guilin",
+        "photographer": "Willian Justen de Vasconcellos",
+        "photographerUrl": "https://unsplash.com/@willianjusten"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1771967141939-67a88346b61f?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Li River Karst Mountains, Guilin",
+        "photographer": "Willian Justen de Vasconcellos",
+        "photographerUrl": "https://unsplash.com/@willianjusten"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1517248980687-80aa4dfd5218?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Li River Karst Mountains, Guilin",
+        "photographer": "farfar",
+        "photographerUrl": "https://unsplash.com/@fcracer"
+      }
+    }
+  },
+  "JP": {
+    "locationName": "Mount Fuji, Kawaguchiko",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1713408785741-21d2504d9f04?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Mount Fuji, Kawaguchiko",
+        "photographer": "Jayant",
+        "photographerUrl": "https://unsplash.com/@creatvisuals"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1509023464722-18d996393ca8?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Mount Fuji, Kawaguchiko",
+        "photographer": "Clay Banks",
+        "photographerUrl": "https://unsplash.com/@claybanks"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1713346641776-73165964c0d4?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Mount Fuji, Kawaguchiko",
+        "photographer": "Dana Andreea Gheorghe",
+        "photographerUrl": "https://unsplash.com/@dana_andreea"
+      }
+    }
+  },
+  "FR": {
+    "locationName": "Eiffel Tower, Paris",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Eiffel Tower, Paris",
+        "photographer": "Chris Karidis",
+        "photographerUrl": "https://unsplash.com/@chriskaridis"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1492136344046-866c85e0bf04?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Eiffel Tower, Paris",
+        "photographer": "Jad Limcaco",
+        "photographerUrl": "https://unsplash.com/@jadlimcaco"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1597933794920-a313c09b8022?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Eiffel Tower, Paris",
+        "photographer": "Harika Digumarthi",
+        "photographerUrl": "https://unsplash.com/@harika_273"
+      }
+    }
+  },
+  "DZ": {
+    "locationName": "Algiers Bay & Casbah, Algiers",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1751788109158-a46f8fbacc08?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Algiers Bay & Casbah, Algiers",
+        "photographer": "Ondrej Bocek",
+        "photographerUrl": "https://unsplash.com/@ondrejbocek"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1789498882146-148552903024?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Algiers Bay & Casbah, Algiers",
+        "photographer": "Zineddine Dinar",
+        "photographerUrl": "https://unsplash.com/@swiwphotography"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1634689129956-2e5ab74abf54?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Algiers Bay & Casbah, Algiers",
+        "photographer": "Djalil Kun",
+        "photographerUrl": "https://unsplash.com/@djalilkun"
+      }
+    }
+  },
+  "CH": {
+    "locationName": "Matterhorn, Zermatt",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1533156202583-53a31d245207?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Matterhorn, Zermatt",
+        "photographer": "Joao Branco",
+        "photographerUrl": "https://unsplash.com/@jfobranco"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1706953608349-4333b9707277?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Matterhorn, Zermatt",
+        "photographer": "Lukáš Konvica",
+        "photographerUrl": "https://unsplash.com/@lukaskonvica"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1546089572-95b941d9368d?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Matterhorn, Zermatt",
+        "photographer": "Fabrice Villard",
+        "photographerUrl": "https://unsplash.com/@fabulu75"
+      }
+    }
+  },
+  "EG": {
+    "locationName": "Giza Plateau, Cairo",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1600520611035-84157ad4084d?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Giza Plateau, Cairo",
+        "photographer": "Osama Elsayed",
+        "photographerUrl": "https://unsplash.com/@osamaabosaadia"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1623674587543-9c7564de99d1?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Giza Plateau, Cairo",
+        "photographer": "Ruben Hanssen",
+        "photographerUrl": "https://unsplash.com/@rhfhanssen"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1678038592492-d73c063bb9e2?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Giza Plateau, Cairo",
+        "photographer": "Andreea Munteanu",
+        "photographerUrl": "https://unsplash.com/@andreeamun"
+      }
+    }
+  },
+  "US": {
+    "locationName": "Manhattan Skyline, New York",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Manhattan Skyline, New York",
+        "photographer": "Jonathan Roger",
+        "photographerUrl": "https://unsplash.com/@jonathanroger"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1496588152823-86ff7695e68f?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Manhattan Skyline, New York",
+        "photographer": "Luca Bravo",
+        "photographerUrl": "https://unsplash.com/@lucabravo"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1506606401543-2e73709cebb4?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Manhattan Skyline, New York",
+        "photographer": "Zac Ong",
+        "photographerUrl": "https://unsplash.com/@zacong"
+      }
+    }
+  },
+  "GB": {
+    "locationName": "Tower Bridge, London",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1592245425128-1529af3cc85c?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Tower Bridge, London",
+        "photographer": "Magda Vrabetz",
+        "photographerUrl": "https://unsplash.com/@_twistedplot"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1610390370064-4890cf703fd1?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Tower Bridge, London",
+        "photographer": "Dave Xu",
+        "photographerUrl": "https://unsplash.com/@phtm"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1608202214702-99526637051b?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Tower Bridge, London",
+        "photographer": "Migle Siauciulyte",
+        "photographerUrl": "https://unsplash.com/@miglu_in_blue"
+      }
+    }
+  },
+  "IT": {
+    "locationName": "Colosseum, Rome",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Colosseum, Rome",
+        "photographer": "David Köhler",
+        "photographerUrl": "https://unsplash.com/@davidkhlr"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Colosseum, Rome",
+        "photographer": "Clay Banks",
+        "photographerUrl": "https://unsplash.com/@claybanks"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1604580864964-0462f5d5b1a8?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Colosseum, Rome",
+        "photographer": "Federico Di Dio photography",
+        "photographerUrl": "https://unsplash.com/@didiofederico_photographer"
+      }
+    }
+  },
+  "ES": {
+    "locationName": "Sagrada Familia & Skyline, Barcelona",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1688680437050-d2cddf4f20b2?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sagrada Familia & Skyline, Barcelona",
+        "photographer": "Taisia Karaseva",
+        "photographerUrl": "https://unsplash.com/@taisiat"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1590758351375-6a95b47f98d3?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sagrada Familia & Skyline, Barcelona",
+        "photographer": "MIGUEL BAIXAULI",
+        "photographerUrl": "https://unsplash.com/@miguelbaixauli"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1583120213626-4d843a50249c?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sagrada Familia & Skyline, Barcelona",
+        "photographer": "W K",
+        "photographerUrl": "https://unsplash.com/@socalgirl"
+      }
+    }
+  },
+  "DE": {
+    "locationName": "Brandenburg Gate, Berlin",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1587330979470-3595ac045ab0?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Brandenburg Gate, Berlin",
+        "photographer": "Florian Wehde",
+        "photographerUrl": "https://unsplash.com/@florianwehde"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1554072675-66db59dba46f?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Brandenburg Gate, Berlin",
+        "photographer": "Ansgar Scheffold",
+        "photographerUrl": "https://unsplash.com/@ansgarscheffold"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1641531191981-7aa49800acec?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Brandenburg Gate, Berlin",
+        "photographer": "Norbert Braun",
+        "photographerUrl": "https://unsplash.com/@medion4you"
+      }
+    }
+  },
+  "GR": {
+    "locationName": "Oia Caldera, Santorini",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1536013024313-3e13fffc3e11?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Oia Caldera, Santorini",
+        "photographer": "Sander Crombach",
+        "photographerUrl": "https://unsplash.com/@sandercrombach"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1509321528270-797a4f7c1485?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Oia Caldera, Santorini",
+        "photographer": "Gurwinder Singh",
+        "photographerUrl": "https://unsplash.com/@gurwinderbrar"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1580502304784-8985b7eb7260?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Oia Caldera, Santorini",
+        "photographer": "James Ting",
+        "photographerUrl": "https://unsplash.com/@jamesting"
+      }
+    }
+  },
+  "NO": {
+    "locationName": "Reine, Lofoten Islands",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1518124880777-cf8c82231ffb?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Reine, Lofoten Islands",
+        "photographer": "Vidar Nordli-Mathisen",
+        "photographerUrl": "https://unsplash.com/@vidarnm"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1520338801623-6b88fe32bbf2?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Reine, Lofoten Islands",
+        "photographer": "Pascal Debrunner",
+        "photographerUrl": "https://unsplash.com/@debrupas"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1770566456508-7ac19166da25?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Reine, Lofoten Islands",
+        "photographer": "ziyang chen",
+        "photographerUrl": "https://unsplash.com/@guaguachen"
+      }
+    }
+  },
+  "IS": {
+    "locationName": "Kirkjufell, Snæfellsnes",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1603226851957-1768f812309b?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Kirkjufell, Snæfellsnes",
+        "photographer": "Sarah Thorenz",
+        "photographerUrl": "https://unsplash.com/@sari_thz"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1467048206339-21d11f496fd1?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Kirkjufell, Snæfellsnes",
+        "photographer": "Taylor Leopold",
+        "photographerUrl": "https://unsplash.com/@taylorleopold"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1581625724611-3098b9d6daf3?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Kirkjufell, Snæfellsnes",
+        "photographer": "Michał Mancewicz",
+        "photographerUrl": "https://unsplash.com/@kreyatif"
+      }
+    }
+  },
+  "MA": {
+    "locationName": "Koutoubia & Medina, Marrakech",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1597212618440-806262de4f6b?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Koutoubia & Medina, Marrakech",
+        "photographer": "Paul Macallan",
+        "photographerUrl": "https://unsplash.com/@pemacallan"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1519396653448-212e3c1566aa?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Koutoubia & Medina, Marrakech",
+        "photographer": "Zoltan Tasi",
+        "photographerUrl": "https://unsplash.com/@zoltantasi"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1725303259124-9b3b899af81c?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Koutoubia & Medina, Marrakech",
+        "photographer": "Abdou Faiz",
+        "photographerUrl": "https://unsplash.com/@abdoufaiz"
+      }
+    }
+  },
+  "TR": {
+    "locationName": "Bosphorus & Galata, Istanbul",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1759173214279-61d177954a40?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Bosphorus & Galata, Istanbul",
+        "photographer": "Pourya Gohari",
+        "photographerUrl": "https://unsplash.com/@_pourya_"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1623613229313-5e59f698526f?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Bosphorus & Galata, Istanbul",
+        "photographer": "Ibrahim Uzun",
+        "photographerUrl": "https://unsplash.com/@ibuzn"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1696711551721-458511adcd86?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Bosphorus & Galata, Istanbul",
+        "photographer": "Joshua Kettle",
+        "photographerUrl": "https://unsplash.com/@joshuakettle"
+      }
+    }
+  },
+  "IN": {
+    "locationName": "Taj Mahal, Agra",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1548013146-72479768bada?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Taj Mahal, Agra",
+        "photographer": "Sylwia Bartyzel",
+        "photographerUrl": "https://unsplash.com/@sylwiabartyzel"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1587135941948-670b381f08ce?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Taj Mahal, Agra",
+        "photographer": "Rowan Heuvel",
+        "photographerUrl": "https://unsplash.com/@insolitus"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1619947494583-29fc109e01d7?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Taj Mahal, Agra",
+        "photographer": "Syed Fahad",
+        "photographerUrl": "https://unsplash.com/@_syedfahad__"
+      }
+    }
+  },
+  "TH": {
+    "locationName": "Wat Arun, Bangkok",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1757476623375-6142817126f5?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Wat Arun, Bangkok",
+        "photographer": "Viktor SOLOMONIK",
+        "photographerUrl": "https://unsplash.com/@solomonikvik"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1601224335112-b74158e231ec?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Wat Arun, Bangkok",
+        "photographer": "Bradley Prentice",
+        "photographerUrl": "https://unsplash.com/@bradley_prentice"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1563330097-03b10aa9db3a?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Wat Arun, Bangkok",
+        "photographer": "Tuan Nguyen",
+        "photographerUrl": "https://unsplash.com/@tuannguyen728"
+      }
+    }
+  },
+  "ID": {
+    "locationName": "Mount Bromo, East Java",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1518043610038-064362b44076?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Mount Bromo, East Java",
+        "photographer": "Thomas Ciszewski",
+        "photographerUrl": "https://unsplash.com/@coc6"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1589648409377-21889dbd786f?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Mount Bromo, East Java",
+        "photographer": "kilarov",
+        "photographerUrl": "https://unsplash.com/@kilarov345"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1723407877285-584e2d0053ab?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Mount Bromo, East Java",
+        "photographer": "Joshua Kettle",
+        "photographerUrl": "https://unsplash.com/@joshuakettle"
+      }
+    }
+  },
+  "KR": {
+    "locationName": "Namsan & Skyline, Seoul",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1783257483216-3f815fbaeb35?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Namsan & Skyline, Seoul",
+        "photographer": "Daryan Shamkhali",
+        "photographerUrl": "https://unsplash.com/@daryan"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1579734018708-b83a1ce43504?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Namsan & Skyline, Seoul",
+        "photographer": "Felix",
+        "photographerUrl": "https://unsplash.com/@felifox"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1515093619859-d98321073408?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Namsan & Skyline, Seoul",
+        "photographer": "Mathew Schwartz",
+        "photographerUrl": "https://unsplash.com/@cadop"
+      }
+    }
+  },
+  "AU": {
+    "locationName": "Sydney Harbour, Sydney",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1624138784614-87fd1b6528f8?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sydney Harbour, Sydney",
+        "photographer": "Caleb",
+        "photographerUrl": "https://unsplash.com/@calebrussell"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1532984601283-d68a3ee3e51f?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sydney Harbour, Sydney",
+        "photographer": "Photoholgic",
+        "photographerUrl": "https://unsplash.com/@photoholgic"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1528072164453-f4e8ef0d475a?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sydney Harbour, Sydney",
+        "photographer": "Tyler Duston",
+        "photographerUrl": "https://unsplash.com/@dustont12"
+      }
+    }
+  },
+  "BR": {
+    "locationName": "Sugarloaf & Guanabara Bay, Rio",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sugarloaf & Guanabara Bay, Rio",
+        "photographer": "Agustin Diaz Gargiulo",
+        "photographerUrl": "https://unsplash.com/@agustindiazg"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1544991337-95176b5233c4?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sugarloaf & Guanabara Bay, Rio",
+        "photographer": "Davi Costa",
+        "photographerUrl": "https://unsplash.com/@davicostalf"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1581827089368-369c62de2cf6?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Sugarloaf & Guanabara Bay, Rio",
+        "photographer": "Krys Amon",
+        "photographerUrl": "https://unsplash.com/@krysamon"
+      }
+    }
+  },
+  "PE": {
+    "locationName": "Machu Picchu, Cusco",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Machu Picchu, Cusco",
+        "photographer": "Eddie Kiszka",
+        "photographerUrl": "https://unsplash.com/@eddiekiszka"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1723134084358-20a2dc177ff1?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Machu Picchu, Cusco",
+        "photographer": "Ed Wingate",
+        "photographerUrl": "https://unsplash.com/@ed_wingate"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1590835192370-3941b97e93fd?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Machu Picchu, Cusco",
+        "photographer": "Giorgia Doglioni",
+        "photographerUrl": "https://unsplash.com/@gio_aroundtheworld"
+      }
+    }
+  },
+  "CA": {
+    "locationName": "Moraine Lake, Banff",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Moraine Lake, Banff",
+        "photographer": "John Lee",
+        "photographerUrl": "https://unsplash.com/@john_artifexfilm"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1561134643-668f9057cce4?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Moraine Lake, Banff",
+        "photographer": "Jacky Huang",
+        "photographerUrl": "https://unsplash.com/@boba4life"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1568345284020-590abc9390d4?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Moraine Lake, Banff",
+        "photographer": "Jeff Lim",
+        "photographerUrl": "https://unsplash.com/@jeffaloo"
+      }
+    }
+  },
+  "AE": {
+    "locationName": "Downtown Skyline, Dubai",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Downtown Skyline, Dubai",
+        "photographer": "David Rodrigo",
+        "photographerUrl": "https://unsplash.com/@david__r"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1612409578638-b890d0fa9364?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Downtown Skyline, Dubai",
+        "photographer": "Mohammed Nasim",
+        "photographerUrl": "https://unsplash.com/@nasimgs"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/flagged/photo-1559717201-fbb671ff56b7?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Downtown Skyline, Dubai",
+        "photographer": "ZQ Lee",
+        "photographerUrl": "https://unsplash.com/@zqlee"
+      }
+    }
+  },
+  "PT": {
+    "locationName": "Tagus Riverfront, Lisbon",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1637614520608-fcbbe5b83f64?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Tagus Riverfront, Lisbon",
+        "photographer": "Denis Ismailaj",
+        "photographerUrl": "https://unsplash.com/@luxdispersa"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1608208291890-dcaf52dc98e1?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Tagus Riverfront, Lisbon",
+        "photographer": "FABIO VILHENA",
+        "photographerUrl": "https://unsplash.com/@fabinhovilhena"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1525207934214-58e69a8f8a3e?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Tagus Riverfront, Lisbon",
+        "photographer": "Andreas Brücker",
+        "photographerUrl": "https://unsplash.com/@andreasbruecker"
+      }
+    }
+  },
+  "JO": {
+    "locationName": "Petra Canyon, Ma'an",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Petra Canyon, Ma'an",
+        "photographer": "Alex Vasey",
+        "photographerUrl": "https://unsplash.com/@alexrvasey"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1697401542367-6be46a21dd29?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Petra Canyon, Ma'an",
+        "photographer": "Shushan Meloyan",
+        "photographerUrl": "https://unsplash.com/@shushan_mln"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1601046500350-61db481b1161?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Petra Canyon, Ma'an",
+        "photographer": "Sylvain Gllm",
+        "photographerUrl": "https://unsplash.com/@sylvaingllm"
+      }
+    }
+  },
+  "NZ": {
+    "locationName": "Milford Sound, Fiordland",
+    "photos": {
+      "day": {
+        "url": "https://images.unsplash.com/photo-1591640040362-f55d95a6b2bc?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Milford Sound, Fiordland",
+        "photographer": "Sébastien Goldberg",
+        "photographerUrl": "https://unsplash.com/@sebastiengoldberg"
+      },
+      "evening": {
+        "url": "https://images.unsplash.com/photo-1501884428012-aa321a256730?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Milford Sound, Fiordland",
+        "photographer": "Peter Hammer",
+        "photographerUrl": "https://unsplash.com/@peterham"
+      },
+      "night": {
+        "url": "https://images.unsplash.com/photo-1495072667656-424d680e6299?w=2400&q=85&auto=format&fit=crop",
+        "locationName": "Milford Sound, Fiordland",
+        "photographer": "Adam Edgerton",
+        "photographerUrl": "https://unsplash.com/@adamedgerton"
+      }
+    }
+  }
+}
