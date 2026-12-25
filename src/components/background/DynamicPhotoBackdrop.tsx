@@ -127,7 +127,8 @@ export function DynamicPhotoBackdrop({
       src={activeUrl}
       alt={`${activePhoto?.variant?.locationName ?? country.name}, ${country.name}`}
       fill
-      priority={priority}
+      preload={priority}
+      fetchPriority={priority ? "high" : "auto"}
       sizes={sizes}
       onLoad={() => setLoadedUrl(activeUrl)}
       style={{
@@ -183,15 +184,6 @@ export function DynamicPhotoBackdrop({
         />
       ) : null}
 
-      {/* Editorial Scrim Overlay for WCAG AA contrast */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.18) 55%, rgba(0, 0, 0, 0.55) 100%)",
-        }}
-      />
     </div>
   );
 }

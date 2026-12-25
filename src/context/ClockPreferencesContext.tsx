@@ -73,6 +73,9 @@ interface ClockPreferencesContextValue {
   isSearchOpen: boolean;
   openSearch: () => void;
   closeSearch: () => void;
+  /** Minutes added to "now" by the time-travel slider. */
+  timeShift: number;
+  setTimeShift: (minutes: number) => void;
   heroCountryOverride: CountryRecord | null;
   setHeroCountryOverride: (country: CountryRecord | null) => void;
 }
@@ -94,6 +97,7 @@ export function ClockPreferencesProvider({ children }: { children: ReactNode }) 
   );
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [timeShift, setTimeShift] = useState(0);
   const [heroCountryOverride, setHeroCountryOverride] =
     useState<CountryRecord | null>(null);
 
@@ -152,6 +156,8 @@ export function ClockPreferencesProvider({ children }: { children: ReactNode }) 
         isSearchOpen,
         openSearch,
         closeSearch,
+        timeShift,
+        setTimeShift,
         heroCountryOverride,
         setHeroCountryOverride,
       }}

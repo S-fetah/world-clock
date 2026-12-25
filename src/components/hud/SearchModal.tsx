@@ -8,6 +8,7 @@ import { ALL_COUNTRIES } from "@/data/all-countries";
 import { useClockPreferences } from "@/context/ClockPreferencesContext";
 import { getSolarPhase } from "@/lib/solarPhase";
 import type { CountryRecord, TimeOfDayPhase } from "@/types/country";
+import type { CityResult } from "@/types/place";
 
 function formatShortTime(timezone: string, hour12: boolean, now: Date): string {
   try {
@@ -24,13 +25,42 @@ function formatShortTime(timezone: string, hour12: boolean, now: Date): string {
 
 function PhaseIcon({ phase }: { phase: TimeOfDayPhase }) {
   if (phase === "day") {
-    return <Sun className="h-3.5 w-3.5 text-amber-300" strokeWidth={1.5} />;
+    return <Sun className="h-3.5 w-3.5 text-amber-500" strokeWidth={1.5} />;
   }
   if (phase === "evening") {
-    return <Sunset className="h-3.5 w-3.5 text-orange-400" strokeWidth={1.5} />;
+    return <Sunset className="h-3.5 w-3.5 text-orange-500" strokeWidth={1.5} />;
   }
-  return <Moon className="h-3.5 w-3.5 text-indigo-300" strokeWidth={1.5} />;
+  return <Moon className="h-3.5 w-3.5 text-indigo-400" strokeWidth={1.5} />;
 }
+
+interface Result {
+  key: string;
+  href: string;
+  title: string;
+  subtitle: string;
+  timezone: string;
+  lat: number;
+  lng: number;
+}
+
+const fromCountry = (c: CountryRecord): Result => ({
+  key: c.slug,
+  href: `/country/${c.slug}`,
+  title: c.name,
+  subtitle: `${c.capital}, ${c.region}`,
+  timezone: c.primaryTimezone,
+  ...c.coordinates,
+});
+
+const fromCity = (c: CityResult): Result => ({
+  key: `city-${c.id}`,
+  href: `/city/${c.id}`,
+  title: c.name,
+  subtitle: c.country,
+  timezone: c.timezone,
+  lat: c.lat,
+  lng: c.lng,
+});
 
 function fuzzyScore(country: CountryRecord, query: string): number {
   const q = query.trim().toLowerCase();
@@ -59,37 +89,69 @@ function fuzzyScore(country: CountryRecord, query: string): number {
 
 export function SearchModal() {
   const router = useRouter();
-  const { isSearchOpen, closeSearch, hour12, theme } = useClockPreferences();
-  const isLight = theme === "light";
+  const { isSearchOpen, closeSearch, hour12 } = useClockPreferences();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const inputRef = useRef<HTMLInputElement>(null);
+  const activeRef = useRef<HTMLButtonElement>(null);
+
+  // Keep the keyboard selection visible.
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!isSearchOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
 
-    const focusTimer = setTimeout(() => {
-      setNow(new Date());
-      setQuery("");
-      setActiveIndex(0);
-      inputRef.current?.focus();
-    }, 30);
+    // Focus now: a delayed reset here used to erase the first keystrokes.
+    inputRef.current?.focus();
+    const refresh = setTimeout(() => setNow(new Date()), 0);
 
     const interval = setInterval(() => {
       setNow(new Date());
     }, 15000);
 
     return () => {
-      clearTimeout(focusTimer);
+      clearTimeout(refresh);
       clearInterval(interval);
+      opener?.focus();
+      // Reset on close, so the next open starts empty.
+      setQuery("");
+      setActiveIndex(0);
     };
   }, [isSearchOpen]);
+
+  // Cities live on the server; keep the last answer on screen while the next one loads.
+  const term = query.trim();
+  const [cityData, setCityData] = useState<{ term: string; cities: CityResult[] }>({
+    term: "",
+    cities: [],
+  });
+  const searching = term.length >= 2 && cityData.term !== term;
+
+  useEffect(() => {
+    if (!isSearchOpen || term.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/places?q=${encodeURIComponent(term)}`, { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : { results: [] }))
+        .then((data: { results: CityResult[] }) => setCityData({ term, cities: data.results }))
+        .catch(() => {
+          if (!controller.signal.aborted) setCityData({ term, cities: [] });
+        });
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [term, isSearchOpen]);
 
   const results = useMemo(() => {
     const scored = ALL_COUNTRIES.map((country) => ({
       country,
-      score: fuzzyScore(country, query),
+      score: fuzzyScore(country, term),
     }))
       .filter((item) => item.score > 0)
       .sort((a, b) => {
@@ -100,21 +162,31 @@ export function SearchModal() {
         return a.country.name.localeCompare(b.country.name);
       });
 
-    return scored.slice(0, 40).map((item) => item.country);
-  }, [query]);
+    if (term.length < 2) return scored.slice(0, 40).map((item) => fromCountry(item.country));
+
+    // Name matches first, then cities. Loose letter matches only when nothing else fits.
+    const strong = scored.filter((item) => item.score >= 55).map((item) => fromCountry(item.country));
+    const found = [...strong, ...cityData.cities.map(fromCity)];
+    if (found.length || searching) return found;
+    return scored.slice(0, 8).map((item) => fromCountry(item.country));
+  }, [term, cityData, searching]);
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
     setActiveIndex(0);
   };
 
-  const navigateToCountry = (country: CountryRecord) => {
+  const open = (result: Result) => {
     closeSearch();
-    router.push(`/country/${country.slug}`);
+    router.push(result.href);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
+    if (e.key === "Tab") {
+      // Arrows move through results, so Tab only needs to stay inside the dialog.
+      e.preventDefault();
+      inputRef.current?.focus();
+    } else if (e.key === "Escape") {
       e.preventDefault();
       closeSearch();
     } else if (e.key === "ArrowDown") {
@@ -127,7 +199,7 @@ export function SearchModal() {
       );
     } else if (e.key === "Enter" && results[activeIndex]) {
       e.preventDefault();
-      navigateToCountry(results[activeIndex]);
+      open(results[activeIndex]);
     }
   };
 
@@ -137,135 +209,79 @@ export function SearchModal() {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Search countries"
+          aria-label="Search places"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.25 }}
           onClick={closeSearch}
           onKeyDown={handleKeyDown}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-16 backdrop-blur-2xl sm:pt-24"
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#040816]/70 px-3 pt-4 backdrop-blur-xl sm:pt-24"
         >
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 32, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-2xl overflow-hidden rounded-3xl border shadow-2xl ${
-              isLight
-                ? "border-black/10 bg-[#FAF9F6]/95 text-[#111318]"
-                : "border-white/15 bg-[#0C0E14]/90 text-white"
-            }`}
+            className="w-full max-w-2xl overflow-hidden rounded-[2rem] border border-line bg-panel text-ink shadow-[0_40px_120px_rgba(0,0,0,0.5)]"
           >
-            {/* Search input header */}
-            <div
-              className={`flex items-center gap-3 border-b px-5 py-4 ${
-                isLight ? "border-black/10" : "border-white/10"
-              }`}
-            >
-              <Search
-                className={`h-4 w-4 shrink-0 ${
-                  isLight ? "text-black/50" : "text-white/60"
-                }`}
-                strokeWidth={1.5}
-              />
+            <div className="flex items-center gap-3 border-b border-line px-6 py-5">
+              <Search className="h-5 w-5 shrink-0 text-muted" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Search any country, capital, ISO code, or region..."
-                className={`w-full bg-transparent text-sm focus:outline-none sm:text-base ${
-                  isLight
-                    ? "text-[#111318] placeholder:text-black/40"
-                    : "text-white placeholder:text-white/40"
-                }`}
+                placeholder="Search a city or country"
+                aria-label="Search places"
+                className="w-full bg-transparent font-display text-xl focus:outline-none placeholder:text-muted sm:text-2xl"
               />
               <button
                 type="button"
                 onClick={closeSearch}
                 aria-label="Close search"
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                  isLight
-                    ? "text-black/55 hover:bg-black/5 hover:text-black"
-                    : "text-white/60 hover:bg-white/10 hover:text-white"
-                }`}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/10 hover:text-ink"
               >
-                <X className="h-4 w-4" strokeWidth={1.5} />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Results list */}
-            <div className="max-h-[60vh] overflow-y-auto p-2">
+            <div className="max-h-[60vh] overflow-y-auto overscroll-contain p-2">
               {results.length === 0 ? (
-                <div className="px-4 py-12 text-center text-sm text-white/50">
-                  No destinations match &ldquo;{query}&rdquo;.
-                </div>
+                <p className="px-4 py-14 text-center text-muted">
+                  {searching
+                    ? "Searching…"
+                    : <>Nothing matches &ldquo;{query}&rdquo;. Try a city, a country, or &ldquo;city, country&rdquo;.</>}
+                </p>
               ) : (
-                <ul role="listbox" className="space-y-1">
-                  {results.map((country, idx) => {
-                    const phase = getSolarPhase(
-                      country.coordinates.lat,
-                      country.coordinates.lng,
-                      country.primaryTimezone,
-                      now
-                    );
-                    const timeStr = formatShortTime(
-                      country.primaryTimezone,
-                      hour12,
-                      now
-                    );
+                <ul role="listbox" aria-label="Matching places">
+                  {results.map((result, idx) => {
+                    const phase = getSolarPhase(result.lat, result.lng, result.timezone, now);
                     const isActive = idx === activeIndex;
 
                     return (
-                      <li key={country.slug}>
+                      <li key={result.key} role="presentation">
                         <button
                           type="button"
                           role="option"
+                          ref={isActive ? activeRef : undefined}
                           aria-selected={isActive}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => navigateToCountry(country)}
-                          className={`flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left transition-colors ${
-                            isActive
-                              ? isLight
-                                ? "bg-black/8 text-[#111318]"
-                                : "bg-white/12 text-white"
-                              : isLight
-                                ? "text-[#111318]/80 hover:bg-black/5"
-                                : "text-white/80 hover:bg-white/8"
-                          }`}
+                          onMouseMove={() => setActiveIndex(idx)}
+                          onClick={() => open(result)}
+                          className={`flex w-full items-center justify-between gap-4 rounded-2xl px-4 py-3 text-left ${isActive ? "bg-ink text-canvas" : ""}`}
                         >
-                          <div className="min-w-0 pr-4">
-                            <div className="flex items-center gap-2.5">
-                              <span className="truncate text-sm font-medium">
-                                {country.name}
-                              </span>
-                              <span
-                                className={`rounded border px-1.5 py-0.5 font-mono text-[10px] tracking-wider ${
-                                  isLight
-                                    ? "border-black/15 text-black/55"
-                                    : "border-white/15 text-white/55"
-                                }`}
-                              >
-                                {country.iso2}
-                              </span>
-                            </div>
-                            <p
-                              className={`mt-0.5 truncate text-xs tracking-wide ${
-                                isLight ? "text-black/50" : "text-white/50"
-                              }`}
-                            >
-                              {country.capital} · {country.region}
-                            </p>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-3">
+                          <span className="min-w-0">
+                            <span className="block truncate font-display text-lg font-semibold">{result.title}</span>
+                            <span className="block truncate text-sm opacity-65">{result.subtitle}</span>
+                          </span>
+                          <span className="flex shrink-0 items-center gap-3">
                             <PhaseIcon phase={phase} />
-                            <span className="font-light text-base tracking-tight tabular-nums">
-                              {timeStr}
+                            <span className="font-display text-2xl font-light tabular-nums">
+                              {formatShortTime(result.timezone, hour12, now)}
                             </span>
-                          </div>
+                          </span>
                         </button>
                       </li>
                     );
@@ -274,16 +290,9 @@ export function SearchModal() {
               )}
             </div>
 
-            {/* Footer hints */}
-            <div
-              className={`flex items-center justify-between border-t px-5 py-2.5 text-[11px] tracking-wider ${
-                isLight
-                  ? "border-black/10 text-black/45"
-                  : "border-white/10 text-white/40"
-              }`}
-            >
-              <span>{ALL_COUNTRIES.length} DESTINATIONS INDEXED</span>
-              <span className="hidden sm:inline">↑↓ NAVIGATE · ↵ OPEN · ESC CLOSE</span>
+            <div className="flex justify-between border-t border-line px-6 py-3 text-sm text-muted">
+              <span>{ALL_COUNTRIES.length} countries and their cities</span>
+              <span className="hidden sm:inline">Arrows to move, Enter to open, Esc to close</span>
             </div>
           </motion.div>
         </motion.div>

@@ -21,8 +21,8 @@ test.describe("World Clock — Editorial Cinema E2E", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
 
-    await expect(page.getByText("HORIZON · CLOCK")).toBeVisible();
-    await expect(page.getByText("Curated Horizons")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Horizon", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Curated horizons" })).toBeVisible();
     await expect(page.getByText(/28 Destinations/i)).toBeVisible();
 
     // Verify region filter pills
@@ -32,6 +32,8 @@ test.describe("World Clock — Editorial Cinema E2E", () => {
     await expect(page.getByText(/28 Destinations/i)).toBeVisible();
 
     // Verify Light / Dark mode toggle persists across reload
+    // The nav hides while reading downward; return to the top to reach it.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole("button", { name: /switch to light mode/i }).click();
     await expect(page.locator("html")).toHaveClass(/light/);
     await page.reload({ waitUntil: "networkidle" });
@@ -67,7 +69,7 @@ test.describe("World Clock — Editorial Cinema E2E", () => {
       .getByRole("button", { name: /search 195 countries or cities/i })
       .click();
 
-    const input = page.getByPlaceholder(/search any country/i);
+    const input = page.getByPlaceholder(/search a city or country/i);
     await expect(input).toBeVisible();
 
     // Search for a non-featured country
@@ -116,10 +118,10 @@ test.describe("World Clock — Editorial Cinema E2E", () => {
     // Navigate back to Landing and verify Saved Locations section persists
     await page.getByRole("link", { name: /back/i }).click();
     await page.waitForURL("**/");
-    await expect(page.getByText("Saved Locations")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Saved locations" })).toBeVisible();
 
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.getByText("Saved Locations")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Saved locations" })).toBeVisible();
 
     expect(errors).toEqual([]);
   });
@@ -147,6 +149,21 @@ test.describe("World Clock — Editorial Cinema E2E", () => {
     // Reset back to default iconic landmark
     await page.getByRole("button", { name: /reset to iconic landmark/i }).click();
     await expect(page.getByText(/Mount Fuji/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Search finds a city that is not a capital and opens it", async ({ page }) => {
+    const errors = attachErrorListeners(page);
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /search 195 countries or cities/i }).click();
+    await page.getByPlaceholder(/search a city or country/i).fill("oran, algerian");
+    await page.getByRole("option", { name: /^oran/i }).first().click();
+
+    await page.waitForURL("**/city/2485926");
+    await expect(page.getByRole("heading", { name: "Oran" })).toBeVisible();
+    await expect(page.getByText("Oran, Algeria")).toBeVisible();
 
     expect(errors).toEqual([]);
   });

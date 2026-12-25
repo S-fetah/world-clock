@@ -1,6 +1,8 @@
 "use client";
 
+import { dateFormat } from "@/lib/dateFormat";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useClockPreferences } from "@/context/ClockPreferencesContext";
 import { getSolarPhase } from "@/lib/solarPhase";
 import type { TimeOfDayPhase } from "@/types/country";
 
@@ -19,6 +21,8 @@ export interface LiveTimeState {
   dateSubtitle: string;
   phase: TimeOfDayPhase;
   mounted: boolean;
+  /** The instant being shown, including the time-travel shift. */
+  date: Date;
 }
 
 function formatClockParts(
@@ -28,7 +32,7 @@ function formatClockParts(
   includeSeconds: boolean
 ): { timeString: string; dayPeriod: string | null; dateSubtitle: string } {
   try {
-    const timeFormatter = new Intl.DateTimeFormat("en-US", {
+    const timeFormatter = dateFormat({
       timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
@@ -56,7 +60,7 @@ function formatClockParts(
       }
     }
 
-    const dateFormatter = new Intl.DateTimeFormat("en-US", {
+    const dateFormatter = dateFormat({
       timeZone: timezone,
       weekday: "long",
       month: "short",
@@ -66,7 +70,7 @@ function formatClockParts(
     return {
       timeString: segments.join(""),
       dayPeriod,
-      dateSubtitle: dateFormatter.format(date).toUpperCase(),
+      dateSubtitle: dateFormatter.format(date),
     };
   } catch {
     return {
@@ -88,6 +92,7 @@ export function useLiveTime({
   initialTimestamp,
 }: UseLiveTimeOptions): LiveTimeState {
   const [nowMs, setNowMs] = useState<number>(() => initialTimestamp ?? Date.now());
+  const { timeShift } = useClockPreferences();
   const mounted = useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -102,7 +107,9 @@ export function useLiveTime({
 
     const scheduleNextTick = () => {
       const current = Date.now();
-      const delay = 1000 - (current % 1000) + 10;
+      // Clocks without seconds only need to wake when the minute turns.
+      const period = includeSeconds ? 1000 : 60_000;
+      const delay = period - (current % period) + 10;
       timerId = setTimeout(() => {
         setNowMs(Date.now());
         scheduleNextTick();
@@ -114,10 +121,10 @@ export function useLiveTime({
       clearTimeout(syncTimer);
       clearTimeout(timerId);
     };
-  }, []);
+  }, [includeSeconds]);
 
   return useMemo(() => {
-    const date = new Date(nowMs);
+    const date = new Date(nowMs + timeShift * 60_000);
     const { timeString, dayPeriod, dateSubtitle } = formatClockParts(
       date,
       timezone,
@@ -132,6 +139,7 @@ export function useLiveTime({
       dateSubtitle,
       phase,
       mounted,
+      date,
     };
-  }, [nowMs, timezone, lat, lng, hour12, includeSeconds, mounted]);
+  }, [nowMs, timezone, lat, lng, hour12, includeSeconds, mounted, timeShift]);
 }

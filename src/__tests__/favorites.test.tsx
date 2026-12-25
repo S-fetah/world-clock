@@ -10,7 +10,7 @@ describe("FavoriteButton & localStorage persistence", () => {
     render(<FavoriteButton slug="japan" countryName="Japan" variant="pill" />);
 
     const btn = screen.getByRole("button", { name: /save japan/i });
-    expect(btn).toHaveTextContent("Save to Landing");
+    expect(btn).toHaveTextContent("Save place");
 
     fireEvent.click(btn);
     expect(btn).toHaveTextContent("Saved");
@@ -19,7 +19,7 @@ describe("FavoriteButton & localStorage persistence", () => {
     ]);
 
     fireEvent.click(btn);
-    expect(btn).toHaveTextContent("Save to Landing");
+    expect(btn).toHaveTextContent("Save place");
     expect(JSON.parse(window.localStorage.getItem("horizon_favorites_v1") || "[]")).toEqual([]);
   });
 });

@@ -9,15 +9,14 @@ import {
   EyeOff,
   Loader2,
   MapPin,
-  Moon,
-  Sun,
-  Sunset,
   X,
 } from "lucide-react";
 import { useClockPreferences } from "@/context/ClockPreferencesContext";
 import { useLiveTime } from "@/hooks/useLiveTime";
 import { DynamicPhotoBackdrop } from "@/components/background/DynamicPhotoBackdrop";
 import { LiveClock } from "@/components/clock/LiveClock";
+import { SunArc } from "@/components/clock/SunArc";
+import { describeOffset } from "@/lib/sun";
 import { FavoriteButton } from "@/components/hud/FavoriteButton";
 import type { ResolvedPhoto } from "@/lib/imageResolver";
 import type { CountryRecord, TimeOfDayPhase } from "@/types/country";
@@ -26,6 +25,8 @@ interface CountryDetailClientProps {
   country: CountryRecord;
   initialPhoto: ResolvedPhoto;
   initialTimestamp: number;
+  /** Set on city pages: becomes the title, and saving is country-only. */
+  city?: string;
 }
 
 const PHASE_OPTIONS: Array<{
@@ -37,6 +38,8 @@ const PHASE_OPTIONS: Array<{
   { value: "evening", label: "Evening" },
   { value: "night", label: "Night" },
 ];
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 const PLACE_HINTS: Record<string, string> = {
   JP: "Tokyo, Asakusa, Hokkaido",
@@ -53,6 +56,7 @@ export function CountryDetailClient({
   country,
   initialPhoto,
   initialTimestamp,
+  city,
 }: CountryDetailClientProps) {
   const { hour12, toggleHour12 } = useClockPreferences();
   const [phaseOverride, setPhaseOverride] = useState<TimeOfDayPhase | "auto">(
@@ -67,12 +71,13 @@ export function CountryDetailClient({
   const [activePlace, setActivePlace] = useState<string | undefined>(undefined);
   const [isPlaceLoading, setIsPlaceLoading] = useState(false);
 
-  const { timeString, dayPeriod, dateSubtitle, phase: solarPhase } =
+  const { timeString, dayPeriod, dateSubtitle, phase: solarPhase, date, mounted } =
     useLiveTime({
       timezone: country.primaryTimezone,
       lat: country.coordinates.lat,
       lng: country.coordinates.lng,
       hour12,
+      includeSeconds: true,
       initialTimestamp,
     });
 
@@ -102,8 +107,8 @@ export function CountryDetailClient({
     (saved: boolean) => {
       setToastMessage(
         saved
-          ? `${country.name} saved to Landing`
-          : `${country.name} removed from Saved`
+          ? `${country.name} saved`
+          : `${country.name} removed`
       );
       setTimeout(() => {
         setToastMessage((prev) =>
@@ -117,7 +122,7 @@ export function CountryDetailClient({
   const hintExamples = PLACE_HINTS[country.iso2] ?? `${country.capital}, landmarks`;
 
   return (
-    <main className="relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#08090C]">
+    <main data-phase={effectivePhase} className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#060a17] text-white">
       <ViewTransition name={`country-photo-${country.slug}`}>
         <div className="absolute inset-0">
           <DynamicPhotoBackdrop
@@ -138,208 +143,200 @@ export function CountryDetailClient({
           />
         </div>
       </ViewTransition>
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: zenMode ? 0.25 : 1 }}
+        className="absolute inset-0 bg-[linear-gradient(to_top,rgb(4_8_22/0.9)_0%,rgb(4_8_22/0.35)_45%,transparent_70%,rgb(4_8_22/0.5)_100%)]"
+      />
 
-      {/* Top Controls + In-Country Place Search */}
-      <AnimatePresence>
-        {!zenMode ? (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8"
-          >
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium tracking-[0.16em] uppercase text-white backdrop-blur-xl shadow-2xl transition-colors hover:bg-white/20"
+      {/* Top: back, place search, preferences */}
+      <div className="relative z-30 min-h-[4.5rem]">
+        <AnimatePresence>
+          {!zenMode ? (
+            <motion.div
+              initial={{ opacity: 0, y: -24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -24 }}
+              transition={{ duration: 0.5, ease: EASE }}
+              className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-10 sm:py-5"
             >
-              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Back</span>
-            </Link>
+              <Link href="/" className="glass inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors hover:bg-white/25">
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Link>
 
-            {/* Custom Place Search inside this country */}
-            <form
-              onSubmit={handlePlaceSubmit}
-              className="order-3 flex w-full items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 backdrop-blur-xl shadow-2xl transition-colors focus-within:border-white/30 focus-within:bg-white/15 sm:order-2 sm:w-auto sm:min-w-[300px] md:min-w-[360px]"
-            >
-              {isPlaceLoading ? (
-                <Loader2
-                  className="h-3.5 w-3.5 shrink-0 animate-spin text-white/75"
-                  strokeWidth={1.5}
+              <form
+                onSubmit={handlePlaceSubmit}
+                className="glass order-3 flex h-11 w-full items-center gap-2.5 rounded-full px-4 transition-colors focus-within:border-white/50 md:order-2 md:w-[26rem]"
+              >
+                {isPlaceLoading ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                ) : (
+                  <MapPin className="h-4 w-4 shrink-0" />
+                )}
+                <input
+                  type="text"
+                  value={placeInput}
+                  onChange={(e) => setPlaceInput(e.target.value)}
+                  aria-label={`Search places in ${country.name}`}
+                  placeholder={`Try ${hintExamples}`}
+                  className="w-full bg-transparent text-sm placeholder:text-white/60 focus:outline-none"
                 />
-              ) : (
-                <MapPin
-                  className="h-3.5 w-3.5 shrink-0 text-white/70"
-                  strokeWidth={1.5}
-                />
-              )}
-              <input
-                type="text"
-                value={placeInput}
-                onChange={(e) => setPlaceInput(e.target.value)}
-                aria-label={`Search places in ${country.name}`}
-                placeholder={`Explore ${country.name} (${hintExamples})...`}
-                className="w-full bg-transparent text-xs text-white placeholder:text-white/50 focus:outline-none"
-              />
-              {activePlace || placeInput ? (
+                {activePlace || placeInput ? (
+                  <button
+                    type="button"
+                    onClick={handleClearPlace}
+                    aria-label="Reset to iconic landmark"
+                    title="Reset to iconic landmark"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full hover:bg-white/20"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
+              </form>
+
+              <div className="order-2 flex items-center gap-2 md:order-3">
                 <button
                   type="button"
-                  onClick={handleClearPlace}
-                  aria-label="Reset to iconic landmark"
-                  title="Reset to iconic landmark"
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white/65 transition-colors hover:bg-white/15 hover:text-white"
+                  onClick={toggleHour12}
+                  aria-label="Toggle 12-hour or 24-hour format"
+                  className="glass h-11 w-12 rounded-full text-sm font-semibold transition-colors hover:bg-white/25"
                 >
-                  <X className="h-3 w-3" strokeWidth={1.5} />
+                  {hour12 ? "12H" : "24H"}
                 </button>
-              ) : null}
-            </form>
-
-            <div className="order-2 flex items-center gap-2.5 sm:order-3">
-              <button
-                type="button"
-                onClick={toggleHour12}
-                aria-label="Toggle 12-hour or 24-hour format"
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-medium tracking-[0.16em] uppercase text-white/85 backdrop-blur-xl shadow-2xl transition-colors hover:bg-white/20"
-              >
-                {hour12 ? "12H" : "24H"}
-              </button>
-              <FavoriteButton
-                slug={country.slug}
-                countryName={country.name}
-                variant="pill"
-                onToggle={handleFavoriteToggle}
-              />
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-
-      {/* Centerpiece Clock & Country Metadata (Vertical-Only Choreography) */}
-      <div className="relative z-10 flex flex-col items-center px-6 text-center">
-        <motion.div
-          key={`clock-${country.slug}`}
-          initial={{ opacity: 0, y: -24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <LiveClock
-            timeString={timeString}
-            dayPeriod={dayPeriod}
-            className="text-[clamp(5rem,16vw,14rem)] leading-none"
-            periodClassName="text-[clamp(1.1rem,2.6vw,2.25rem)]"
-          />
-        </motion.div>
-
-        <motion.h1
-          key={`title-${country.slug}`}
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-4 text-lg font-light tracking-[0.34em] uppercase text-white/95 sm:text-2xl"
-        >
-          {country.name}
-        </motion.h1>
-
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={activePhoto.variant.locationName}
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 14 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 text-[11px] font-normal tracking-[0.22em] uppercase text-white/75 sm:text-xs"
-          >
-            <span>{activePhoto.variant.locationName}</span>
-            <span className="text-white/40">·</span>
-            <span suppressHydrationWarning>{dateSubtitle}</span>
-          </motion.p>
+                {city ? null : (
+                  <FavoriteButton
+                    slug={country.slug}
+                    countryName={country.name}
+                    variant="pill"
+                    onToggle={handleFavoriteToggle}
+                    className="h-11"
+                  />
+                )}
+              </div>
+            </motion.div>
+          ) : null}
         </AnimatePresence>
       </div>
 
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toastMessage ? (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            className="fixed bottom-20 z-40 rounded-full border border-white/15 bg-black/60 px-4 py-2 text-xs tracking-[0.14em] uppercase text-white backdrop-blur-xl"
-          >
-            {toastMessage}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {/* Bottom: clock, place, sun, phase preview */}
+      <div className="relative z-20 px-4 pb-5 min-[360px]:px-5 sm:px-10 sm:pb-8">
+        <div className="flex items-end justify-between gap-x-12">
+          <div className="min-w-0">
+            <div className="overflow-hidden pb-1">
+              <h1 className="animate-rise text-[clamp(2.5rem,7vw,6.5rem)] [@media(max-height:500px)]:text-4xl font-semibold leading-none tracking-[-0.035em]">
+                {city ?? country.name}
+              </h1>
+            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={activePhoto.variant.locationName}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.4, ease: EASE }}
+                className="mt-1 text-lg text-white/85"
+              >
+                {activePhoto.variant.locationName}
+              </motion.p>
+            </AnimatePresence>
+            <div className="animate-rise" style={{ animationDelay: "0.1s" }}>
+              <LiveClock
+                timeString={timeString}
+                dayPeriod={dayPeriod}
+                className="text-[clamp(5.5rem,22vw,19rem)] [@media(max-height:500px)]:text-[30svh]"
+              />
+            </div>
+          </div>
 
-      {/* Bottom Controls: Attribution (left) & Phase/Zen controls (right) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-end justify-between gap-4 px-5 py-5 sm:px-8">
-        <div className="min-w-0">
-          {!zenMode && activePhoto.variant.photographer ? (
-            <p className="truncate text-[11px] tracking-wider text-white/45 transition-opacity hover:text-white/80">
-              Photo by{" "}
-              {activePhoto.variant.photographerUrl ? (
-                <a
-                  href={activePhoto.variant.photographerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-white/25 underline-offset-4 hover:decoration-white/70"
-                >
-                  {activePhoto.variant.photographer}
-                </a>
-              ) : (
-                activePhoto.variant.photographer
-              )}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex items-center gap-2">
           {!zenMode ? (
-            <div className="hidden items-center rounded-full border border-white/15 bg-white/10 p-1 backdrop-blur-xl shadow-2xl sm:flex">
-              {PHASE_OPTIONS.map((opt) => {
-                const isSelected = phaseOverride === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setPhaseOverride(opt.value)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.16em] uppercase transition-colors ${
-                      isSelected
-                        ? "bg-white/20 text-white"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    {opt.value === "day" && (
-                      <Sun className="h-3 w-3" strokeWidth={1.5} />
-                    )}
-                    {opt.value === "evening" && (
-                      <Sunset className="h-3 w-3" strokeWidth={1.5} />
-                    )}
-                    {opt.value === "night" && (
-                      <Moon className="h-3 w-3" strokeWidth={1.5} />
-                    )}
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
+            <div className="mb-3 hidden md:block">
+              <SunArc
+                lat={country.coordinates.lat}
+                lng={country.coordinates.lng}
+                timezone={country.primaryTimezone}
+                date={date}
+                hour12={hour12}
+              />
             </div>
           ) : null}
-
-          <button
-            type="button"
-            onClick={() => setZenMode((prev) => !prev)}
-            title={zenMode ? "Exit Zen Mode" : "Enter Zen Mode"}
-            aria-label={zenMode ? "Exit Zen Mode" : "Enter Zen Mode"}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/80 backdrop-blur-xl shadow-2xl transition-all hover:bg-white/20 hover:text-white ${
-              zenMode ? "opacity-25 hover:opacity-100" : "opacity-100"
-            }`}
-          >
-            {zenMode ? (
-              <Eye className="h-4 w-4" strokeWidth={1.5} />
-            ) : (
-              <EyeOff className="h-4 w-4" strokeWidth={1.5} />
-            )}
-          </button>
         </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/25 pt-4">
+          <p className="text-sm text-white/80">
+            <span suppressHydrationWarning>{dateSubtitle}</span>
+            {mounted ? <span>, {describeOffset(country.primaryTimezone, date).toLowerCase()}</span> : null}
+          </p>
+
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+            {!zenMode ? (
+              <div role="group" aria-label="Preview the light" className="glass flex items-center rounded-full p-1">
+                {PHASE_OPTIONS.map((opt) => {
+                  const isSelected = phaseOverride === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setPhaseOverride(opt.value)}
+                      className={`relative rounded-full px-2.5 py-1.5 text-sm min-[360px]:px-3.5 font-medium transition-colors ${isSelected ? "text-[#060a17]" : "text-white/80 hover:text-white"}`}
+                    >
+                      {isSelected ? (
+                        <motion.span layoutId="phase-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", stiffness: 380, damping: 34 }} />
+                      ) : null}
+                      <span className="relative">{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <span />
+            )}
+
+            <button
+              type="button"
+              onClick={() => setZenMode((prev) => !prev)}
+              title={zenMode ? "Exit Zen Mode" : "Enter Zen Mode"}
+              aria-label={zenMode ? "Exit Zen Mode" : "Enter Zen Mode"}
+              className="glass inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/25"
+            >
+              {zenMode ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        {!zenMode && activePhoto.variant.photographer ? (
+          <p className="mt-3 truncate text-xs text-white/55">
+            Photo by{" "}
+            {activePhoto.variant.photographerUrl ? (
+              <a
+                href={activePhoto.variant.photographerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-white"
+              >
+                {activePhoto.variant.photographer}
+              </a>
+            ) : (
+              activePhoto.variant.photographer
+            )}
+          </p>
+        ) : null}
+      </div>
+
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-20 z-40 flex justify-center">
+        <AnimatePresence>
+          {toastMessage ? (
+            <motion.p
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="glass rounded-full px-5 py-2.5 text-sm"
+            >
+              {toastMessage}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
       </div>
     </main>
   );

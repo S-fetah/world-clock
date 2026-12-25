@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getCountryBySlug } from "@/data/all-countries";
 import { useFavorites } from "@/hooks/useFavorites";
 import { LandmarkCard } from "./LandmarkCard";
@@ -26,36 +26,29 @@ export function FavoritesRow({ initialTimestamp }: FavoritesRowProps) {
   }
 
   return (
-    <AnimatePresence>
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-16"
-      >
-        <div className="mb-6 flex items-baseline justify-between border-b border-[var(--border-pill)] pb-3">
-          <h2 className="text-xs font-medium tracking-[0.24em] uppercase text-[var(--ink)]">
-            Saved Locations
-          </h2>
-          <span className="text-[11px] tracking-[0.18em] uppercase text-[var(--ink-subtle)]">
-            {savedCountries.length}{" "}
-            {savedCountries.length === 1 ? "Place" : "Places"}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {savedCountries.map((country, idx) => (
-            <LandmarkCard
-              key={country.slug}
-              country={country}
-              index={idx}
-              initialTimestamp={initialTimestamp}
-              viewTransitionPrefix="fav-photo"
-            />
-          ))}
-        </div>
-      </motion.section>
-    </AnimatePresence>
+    <motion.section
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      aria-labelledby="saved-title"
+      className="mb-28"
+    >
+      <h2 id="saved-title" className="mb-8 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+        Saved locations
+      </h2>
+      {/* Swipeable rail: native scroll-snap, no carousel library. */}
+      <div data-lenis-prevent-touch className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
+        {savedCountries.map((country) => (
+          <LandmarkCard
+            key={country.slug}
+            country={country}
+            initialTimestamp={initialTimestamp}
+            viewTransitionPrefix="fav-photo"
+            className="h-[360px] w-[85vw] max-w-[480px] shrink-0 snap-start"
+            sizes="(max-width: 640px) 85vw, 480px"
+          />
+        ))}
+      </div>
+    </motion.section>
   );
 }

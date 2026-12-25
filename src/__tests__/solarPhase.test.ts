@@ -23,7 +23,7 @@ describe("getSolarPhase", () => {
     expect(phase).toBe("night");
   });
 
-  it("falls back to local time thresholds during polar midnight sun", () => {
+  it("follows the sun's height during polar midnight sun", () => {
     const phase = getSolarPhase(
       78.2232,
       15.6267,
@@ -33,7 +33,7 @@ describe("getSolarPhase", () => {
     expect(phase).toBe("day");
   });
 
-  it("falls back to local time thresholds during polar night", () => {
+  it("follows the sun's height during polar night", () => {
     const phase = getSolarPhase(
       78.2232,
       15.6267,
@@ -41,5 +41,16 @@ describe("getSolarPhase", () => {
       new Date("2026-12-21T23:00:00Z")
     );
     expect(phase).toBe("night");
+  });
+
+  it("does not call a dark polar evening 'evening'", () => {
+    const phase = getSolarPhase(78.2232, 15.6267, "Arctic/Longyearbyen", new Date("2026-12-25T17:20:00Z"));
+    expect(phase).toBe("night");
+  });
+
+  it("keeps a far-north summer night out of full daylight", () => {
+    // Reykjavik around 01:00 in June: no dusk exists, sun just below the horizon.
+    const phase = getSolarPhase(64.15, -21.94, "Atlantic/Reykjavik", new Date("2026-06-21T01:00:00Z"));
+    expect(phase).toBe("evening");
   });
 });

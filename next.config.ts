@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Reads its data file from disk, so it must not be bundled.
+  serverExternalPackages: ["all-the-cities"],
   images: {
     remotePatterns: [
       {

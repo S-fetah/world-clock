@@ -2,29 +2,31 @@
 
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { useClockPreferences } from "@/context/ClockPreferencesContext";
 import { useLiveTime } from "@/hooks/useLiveTime";
 import { DynamicPhotoBackdrop } from "@/components/background/DynamicPhotoBackdrop";
 import { FavoriteButton } from "@/components/hud/FavoriteButton";
 import { resolveCuratedPhoto } from "@/lib/imageResolver";
+import { describeOffset } from "@/lib/sun";
 import type { CountryRecord } from "@/types/country";
 
 interface LandmarkCardProps {
   country: CountryRecord;
-  index?: number;
   initialTimestamp?: number;
   viewTransitionPrefix?: string;
+  className?: string;
+  sizes?: string;
 }
 
 export function LandmarkCard({
   country,
-  index = 0,
   initialTimestamp,
   viewTransitionPrefix = "country-photo",
+  className = "",
+  sizes = "(max-width: 768px) 100vw, 50vw",
 }: LandmarkCardProps) {
   const { hour12 } = useClockPreferences();
-  const { timeString, dayPeriod, phase } = useLiveTime({
+  const { timeString, dayPeriod, phase, date, mounted } = useLiveTime({
     timezone: country.primaryTimezone,
     lat: country.coordinates.lat,
     lng: country.coordinates.lng,
@@ -33,67 +35,45 @@ export function LandmarkCard({
   });
 
   const curated = resolveCuratedPhoto(country, phase);
-  const landmarkShort =
-    curated?.variant.locationName.split(",")[0] ?? country.capital;
+  const landmark = curated?.variant.locationName.split(",")[0] ?? country.capital;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{
-        duration: 0.55,
-        delay: Math.min((index % 3) * 0.08, 0.24),
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <article
+      data-phase={phase}
+      className={`group relative isolate overflow-clip rounded-[1.75rem] bg-[#0d1429] text-white ${className}`}
     >
-      <Link
-        href={`/country/${country.slug}`}
-        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[#0E1016] shadow-[0_12px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 hover:shadow-[0_20px_48px_rgba(0,0,0,0.28)]"
-      >
-        <ViewTransition name={`${viewTransitionPrefix}-${country.slug}`}>
-          <div className="absolute inset-0">
+      <ViewTransition name={`${viewTransitionPrefix}-${country.slug}`}>
+        <div className="absolute inset-0 overflow-clip">
+          <div className="scroll-drift absolute -inset-y-[8%] inset-x-0">
             <DynamicPhotoBackdrop
               country={country}
               phase={phase}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              imageClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              sizes={sizes}
+              imageClassName="transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.07]"
             />
           </div>
-        </ViewTransition>
-
-        {/* Top-left: Country & exact landmark location */}
-        <div className="absolute inset-x-4 top-4 z-10 flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium tracking-[0.2em] uppercase text-white/90 drop-shadow">
-              {country.name} <span className="text-white/45">·</span>{" "}
-              <span className="text-white/75">{landmarkShort}</span>
-            </p>
-          </div>
-          <FavoriteButton
-            slug={country.slug}
-            countryName={country.name}
-            variant="icon"
-          />
         </div>
+      </ViewTransition>
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#040816]/90 via-transparent to-[#040816]/40" />
 
-        {/* Center: Live ticking time */}
-        <div className="relative z-10 flex h-full w-full items-center justify-center px-4">
-          <div
-            className="flex items-baseline gap-1.5 font-extralight text-5xl tracking-tight text-white tabular-nums drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 sm:text-6xl"
-          >
+      <Link href={`/country/${country.slug}`} className="absolute inset-0 z-10 flex flex-col justify-between p-5 sm:p-7">
+        <span className="block pr-12">
+          <span className="block font-display text-2xl font-semibold leading-tight sm:text-3xl">{country.name}</span>
+          <span className="mt-0.5 block truncate text-sm text-white/75">{landmark}</span>
+        </span>
+        <span className="flex flex-wrap items-end justify-between gap-x-4">
+          <span className="flex items-baseline gap-2 font-display font-extralight leading-none tabular-nums text-[clamp(3.25rem,6vw,6rem)]">
             <span suppressHydrationWarning>{timeString}</span>
-            {dayPeriod ? (
-              <span
-                suppressHydrationWarning
-                className="text-sm font-light tracking-[0.18em] uppercase text-white/75"
-              >
-                {dayPeriod}
-              </span>
-            ) : null}
-          </div>
-        </div>
+            {dayPeriod ? <span suppressHydrationWarning className="text-lg">{dayPeriod}</span> : null}
+          </span>
+          <span className="flex items-center gap-2 pb-1.5 text-sm text-white/80">
+            <span className="h-1.5 w-1.5 rounded-full bg-sun shadow-[0_0_10px_2px_var(--sun)]" />
+            {mounted ? describeOffset(country.primaryTimezone, date) : "Local time"}
+          </span>
+        </span>
       </Link>
-    </motion.div>
+
+      <FavoriteButton slug={country.slug} countryName={country.name} className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
+    </article>
   );
 }

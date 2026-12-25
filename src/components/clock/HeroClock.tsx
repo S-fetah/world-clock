@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { ChevronDown, Moon, Sun, Sunset } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useCalmMotion } from "@/hooks/useCalmMotion";
 import { useClockPreferences } from "@/context/ClockPreferencesContext";
 import { useLiveTime } from "@/hooks/useLiveTime";
 import { LiveClock } from "./LiveClock";
+import { SunArc } from "./SunArc";
 import { DynamicPhotoBackdrop } from "@/components/background/DynamicPhotoBackdrop";
 import type { ResolvedPhoto } from "@/lib/imageResolver";
 import type { CountryRecord, TimeOfDayPhase } from "@/types/country";
@@ -19,129 +21,101 @@ interface HeroClockProps {
 
 const PHASE_LABEL: Record<TimeOfDayPhase, string> = {
   day: "Daylight",
-  evening: "Golden Hour",
+  evening: "Golden hour",
   night: "Night",
 };
 
-export function HeroClock({
-  initialCountry,
-  initialPhoto,
-  initialTimestamp,
-}: HeroClockProps) {
-  const { hour12, heroCountryOverride } = useClockPreferences();
-  const activeCountry = heroCountryOverride ?? initialCountry;
+const delay = (seconds: number) => ({ animationDelay: `${seconds}s` });
 
-  const { timeString, dayPeriod, dateSubtitle, phase } = useLiveTime({
-    timezone: activeCountry.primaryTimezone,
-    lat: activeCountry.coordinates.lat,
-    lng: activeCountry.coordinates.lng,
+export function HeroClock({ initialCountry, initialPhoto, initialTimestamp }: HeroClockProps) {
+  const { hour12, heroCountryOverride } = useClockPreferences();
+  const country = heroCountryOverride ?? initialCountry;
+
+  const { timeString, dayPeriod, dateSubtitle, phase, date } = useLiveTime({
+    timezone: country.primaryTimezone,
+    lat: country.coordinates.lat,
+    lng: country.coordinates.lng,
     hour12,
+    includeSeconds: true,
     initialTimestamp,
   });
 
-  const [locationLabel, setLocationLabel] = useState(
-    initialPhoto.variant.locationName
-  );
-
+  const [locationLabel, setLocationLabel] = useState(initialPhoto.variant.locationName);
   const handlePhotoResolved = useCallback((photo: ResolvedPhoto) => {
     setLocationLabel(photo.variant.locationName);
   }, []);
 
-  const scrollToExplore = () => {
-    const el = document.getElementById("explore-grid");
-    el?.scrollIntoView({ behavior: "smooth" });
-  };
+  // Photo sinks slower than the page while the type lifts away.
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useCalmMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "28%"]);
+  const typeY = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "-22%"]);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, reduced ? 1 : 0]);
 
   return (
-    <section className="relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden">
-      <DynamicPhotoBackdrop
-        country={activeCountry}
-        phase={phase}
-        initialPhoto={
-          activeCountry.iso2 === initialCountry.iso2 ? initialPhoto : undefined
-        }
-        priority
-        kenBurns
-        animateReveal
-        sizes="100vw"
-        onPhotoResolved={handlePhotoResolved}
-      />
+    <section ref={ref} data-phase={phase} className="relative flex h-[100svh] min-h-[22rem] w-full flex-col justify-end overflow-hidden text-white">
+      <motion.div style={{ y: photoY }} className="absolute inset-0">
+        <div className="animate-reveal absolute inset-0">
+        <DynamicPhotoBackdrop
+          country={country}
+          phase={phase}
+          initialPhoto={country.iso2 === initialCountry.iso2 ? initialPhoto : undefined}
+          priority
+          kenBurns
+          animateReveal
+          sizes="100vw"
+          onPhotoResolved={handlePhotoResolved}
+        />
+        </div>
+      </motion.div>
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(4_8_22/0.88)_0%,rgb(4_8_22/0.4)_38%,transparent_65%,rgb(4_8_22/0.45)_100%)]" />
 
-      {/* Centerpiece Editorial Typography */}
-      <div className="relative z-10 flex flex-col items-center px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1 text-[10px] font-medium tracking-[0.24em] uppercase text-white/85 backdrop-blur-md"
-        >
-          {phase === "day" && (
-            <Sun className="h-3 w-3 text-amber-300" strokeWidth={1.5} />
-          )}
-          {phase === "evening" && (
-            <Sunset className="h-3 w-3 text-orange-300" strokeWidth={1.5} />
-          )}
-          {phase === "night" && (
-            <Moon className="h-3 w-3 text-indigo-300" strokeWidth={1.5} />
-          )}
-          <span suppressHydrationWarning>{PHASE_LABEL[phase]}</span>
-        </motion.div>
+      <motion.div style={{ y: typeY, opacity: fade }} className="relative z-10 px-5 pb-6 sm:px-10 sm:pb-8">
+        <div className="flex items-end justify-between gap-x-12">
+          <div className="min-w-0">
+            <div className="overflow-hidden pb-1">
+              <p style={delay(0.35)} className="animate-rise flex items-center gap-3 text-base sm:text-lg">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-sun shadow-[0_0_16px_4px_var(--sun)]" />
+                <span suppressHydrationWarning>
+                  {PHASE_LABEL[phase]} in {country.capital}, {dateSubtitle}
+                </span>
+              </p>
+            </div>
+            <div className="overflow-hidden">
+              <div className="animate-rise" style={delay(0.45)}>
+                <LiveClock
+                  timeString={timeString}
+                  dayPeriod={dayPeriod}
+                  className="text-[clamp(5.5rem,23vw,21rem)] [@media(max-height:500px)]:text-[30svh] drop-shadow-[0_8px_40px_rgba(0,0,0,0.35)]"
+                />
+              </div>
+            </div>
+          </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <LiveClock
-            timeString={timeString}
-            dayPeriod={dayPeriod}
-            className="text-[clamp(4.5rem,14vw,12rem)] leading-none"
-            periodClassName="text-[clamp(1rem,2.4vw,2rem)]"
-          />
-        </motion.div>
+          <div className="mb-3 hidden md:block">
+            <SunArc
+              lat={country.coordinates.lat}
+              lng={country.coordinates.lng}
+              timezone={country.primaryTimezone}
+              date={date}
+              hour12={hour12}
+            />
+          </div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Link
-            href={`/country/${activeCountry.slug}`}
-            className="mt-5 inline-flex flex-wrap items-center justify-center gap-x-2 text-[11px] font-normal tracking-[0.22em] uppercase text-white/85 transition-colors hover:text-white sm:text-xs"
-          >
-            <span>
-              {locationLabel}, {activeCountry.name}
+        <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/25 pt-5">
+          <Link href={`/country/${country.slug}`} className="group inline-flex min-w-0 items-center gap-3">
+            <span className="line-clamp-2 font-display text-lg font-medium leading-tight sm:text-3xl">
+              {locationLabel}, {country.name}
             </span>
-            <span className="text-white/45">·</span>
-            <span suppressHydrationWarning>{dateSubtitle}</span>
+            <ArrowUpRight className="h-6 w-6 shrink-0 transition-transform duration-500 ease-out-expo group-hover:translate-x-1 group-hover:-translate-y-1" strokeWidth={1.5} />
           </Link>
-        </motion.div>
-      </div>
-
-      {/* Subtle Bottom Fade into Page Canvas */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--canvas)]/70 to-transparent"
-      />
-
-      {/* Subtle Scroll Indicator */}
-      <motion.button
-        type="button"
-        onClick={scrollToExplore}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.8 }}
-        aria-label="Scroll to explore world clocks"
-        className="absolute bottom-7 z-10 flex flex-col items-center gap-2 text-[10px] tracking-[0.26em] uppercase text-white/70 transition-colors hover:text-white"
-      >
-        <span>Explore</span>
-        <motion.span
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <ChevronDown className="h-4 w-4" strokeWidth={1.5} />
-        </motion.span>
-      </motion.button>
+          <a href="#planet" aria-label="Scroll to explore world clocks" className="glass flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/25">
+            <ArrowDown className="h-5 w-5" strokeWidth={1.5} />
+          </a>
+        </div>
+      </motion.div>
     </section>
   );
 }

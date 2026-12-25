@@ -1,60 +1,36 @@
 import { getTimes } from "suncalc";
+import { subsolarPoint, sunHeight } from "@/lib/sun";
 import type { TimeOfDayPhase } from "@/types/country";
 
 function isValidDate(d: Date | null | undefined): d is Date {
   return d instanceof Date && !Number.isNaN(d.getTime());
 }
 
-function getLocalHourMinute(date: Date, timezone: string): { hour: number; minute: number } {
-  try {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: timezone,
-      hour: "numeric",
-      minute: "numeric",
-      hour12: false,
-    }).formatToParts(date);
+// Some days have no sunrise or no dusk (polar day and night, far-north summers),
+// so judge by how high the sun actually is: golden hour is within 6 degrees of the horizon.
+const LOW_SUN = Math.sin((6 * Math.PI) / 180);
 
-    const hourPart = parts.find((p) => p.type === "hour")?.value ?? "12";
-    const minutePart = parts.find((p) => p.type === "minute")?.value ?? "0";
-    const hour = Number.parseInt(hourPart, 10) % 24;
-    const minute = Number.parseInt(minutePart, 10);
-    return { hour, minute };
-  } catch {
-    return { hour: date.getUTCHours(), minute: date.getUTCMinutes() };
-  }
-}
-
-function fallbackPhaseByLocalTime(date: Date, timezone: string): TimeOfDayPhase {
-  const { hour, minute } = getLocalHourMinute(date, timezone);
-  const totalMinutes = hour * 60 + minute;
-
-  // 07:00 - 16:59 -> day
-  if (totalMinutes >= 7 * 60 && totalMinutes < 17 * 60) {
-    return "day";
-  }
-  // 17:00 - 20:29 -> evening
-  if (totalMinutes >= 17 * 60 && totalMinutes < 20 * 60 + 30) {
-    return "evening";
-  }
-  // 20:30 - 06:59 -> night
-  return "night";
+function phaseBySunHeight(lat: number, lng: number, date: Date): TimeOfDayPhase {
+  const height = sunHeight(lat, lng, subsolarPoint(date));
+  if (height > LOW_SUN) return "day";
+  return height > -LOW_SUN ? "evening" : "night";
 }
 
 /**
  * Computes the solar phase ('day' | 'evening' | 'night') for a given coordinate and timestamp.
- * Falls back to local hour thresholds in polar regions where SunCalc yields Invalid Date.
+ * Uses the sun's height where SunCalc has no sunrise, golden hour or dusk to offer.
  */
 export function getSolarPhase(
   lat: number,
   lng: number,
-  timezone: string,
+  _timezone: string,
   now: Date = new Date()
 ): TimeOfDayPhase {
   const times = getTimes(now, lat, lng);
   const { sunriseEnd, goldenHour, dusk } = times;
 
   if (!isValidDate(sunriseEnd) || !isValidDate(goldenHour) || !isValidDate(dusk)) {
-    return fallbackPhaseByLocalTime(now, timezone);
+    return phaseBySunHeight(lat, lng, now);
   }
 
   const ts = now.getTime();

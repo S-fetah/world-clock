@@ -3,37 +3,40 @@
 import { RollingDigit } from "./RollingDigit";
 
 interface LiveClockProps {
+  /** "HH:MM" or "HH:MM:SS"; seconds render small beside the minutes. */
   timeString: string;
   dayPeriod?: string | null;
   className?: string;
-  periodClassName?: string;
 }
 
-export function LiveClock({
-  timeString,
-  dayPeriod,
-  className = "",
-  periodClassName = "",
-}: LiveClockProps) {
-  const chars = timeString.split("");
+export function LiveClock({ timeString, dayPeriod, className = "" }: LiveClockProps) {
+  const [hours, minutes, seconds] = timeString.split(":");
+  const chars = `${hours}:${minutes ?? "--"}`.split("");
 
   return (
     <div
       suppressHydrationWarning
-      className={`inline-flex items-baseline justify-center font-extralight tracking-tight text-white tabular-nums drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] ${className}`}
+      className={`flex items-end font-display font-extralight leading-none tracking-[-0.02em] tabular-nums ${className}`}
     >
-      <span className="inline-flex items-center">
+      {/* Screen readers get one plain value instead of rolling glyphs. */}
+      <span className="sr-only" suppressHydrationWarning>
+        {`${hours}:${minutes} ${dayPeriod ?? ""}`}
+      </span>
+      <span aria-hidden="true" className="inline-flex">
         {chars.map((char, idx) => (
           <RollingDigit key={`${idx}-${chars.length}`} char={char} />
         ))}
       </span>
-      {dayPeriod ? (
-        <span
-          className={`ml-3 font-light uppercase tracking-[0.2em] text-white/75 ${periodClassName}`}
-        >
-          {dayPeriod}
-        </span>
-      ) : null}
+      <span aria-hidden="true" className="mb-[0.1em] ml-[0.08em] flex flex-col text-[0.16em] tracking-normal">
+        {dayPeriod ? <span suppressHydrationWarning>{dayPeriod}</span> : null}
+        {seconds ? (
+          <span suppressHydrationWarning className="inline-flex text-sun">
+            {seconds.split("").map((char, idx) => (
+              <RollingDigit key={idx} char={char} />
+            ))}
+          </span>
+        ) : null}
+      </span>
     </div>
   );
 }
